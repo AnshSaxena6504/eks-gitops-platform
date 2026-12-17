@@ -1,0 +1,17 @@
+replicaCount: 2
+
+image:
+  repository: gitops-demo
+  tag: "91bdeba"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 128Mi

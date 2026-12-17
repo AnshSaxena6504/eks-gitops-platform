@@ -1,0 +1,6 @@
+apiVersion: v2
+name: gitops-demo
+description: FastAPI demo app for the EKS GitOps platform
+type: application
+version: 0.1.0
+appVersion: "91bdeba"
