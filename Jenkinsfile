@@ -52,7 +52,7 @@ pipeline {
                 script {
                     env.TAG = env.GIT_COMMIT.take(7)
                 }
-                sh 'docker build -t ${IMAGE}:${TAG} app/'
+                sh 'docker build --pull --provenance=false -t ${IMAGE}:${TAG} app/'
             }
         }
 
