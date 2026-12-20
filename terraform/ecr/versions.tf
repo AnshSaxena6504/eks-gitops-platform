@@ -11,13 +11,13 @@ terraform {
   backend "s3" {
     bucket       = "eks-gitops-tfstate-706696169933"
     key          = "ecr/terraform.tfstate"
-    region       = "ap-south-1"
+    region       = "ap-southeast-2"
     use_lockfile = true
   }
 }
 
 provider "aws" {
-  region = "ap-south-1"
+  region = "ap-southeast-2"
 
   default_tags {
     tags = {

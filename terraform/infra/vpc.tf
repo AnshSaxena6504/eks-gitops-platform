@@ -5,7 +5,7 @@ module "vpc" {
   name = "eks-gitops"
   cidr = "10.0.0.0/16"
 
-  azs             = ["ap-south-1a", "ap-south-1b"]
+  azs             = ["ap-southeast-2a", "ap-southeast-2b"]
   private_subnets = ["10.0.0.0/20", "10.0.16.0/20"]
   public_subnets  = ["10.0.48.0/24", "10.0.49.0/24"]
 

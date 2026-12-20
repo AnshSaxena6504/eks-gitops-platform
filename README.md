@@ -102,17 +102,17 @@ Create a Pipeline job from this repo (`Jenkinsfile`, branch `*/main`, Poll SCM `
 
 **Status:** the Terraform code is written and validated. Applying it is pending AWS account verification, so the pipeline currently runs end to end on kind.
 
-Region `ap-south-1` (Mumbai). Apply in this order, because the state bucket must exist first:
+Region `ap-southeast-2` (Sydney). Apply in this order, because the state bucket must exist first:
 
 ```bash
 cd terraform/bootstrap && terraform init && terraform apply   # S3 state bucket
 cd ../ecr             && terraform init && terraform apply   # ECR repository
 cd ../infra           && terraform init && terraform apply   # VPC + EKS (about 15 minutes)
 
-aws eks update-kubeconfig --region ap-south-1 --name eks-gitops
+aws eks update-kubeconfig --region ap-southeast-2 --name eks-gitops
 ```
 
-**Cost:** EKS control plane, two t3.medium nodes and one NAT gateway come to about **$0.24/hour**. `infra/` is destroyed after each session (`terraform destroy`), while the state bucket and ECR cost cents per month and stay.
+**Cost:** EKS control plane, two t3.medium nodes and one NAT gateway come to about **$0.27/hour**. `infra/` is destroyed after each session (`terraform destroy`), while the state bucket and ECR cost cents per month and stay.
 
 ## Design decisions
 
