@@ -4,8 +4,10 @@ pipeline {
     agent any
 
     environment {
-        IMAGE = 'gitops-demo'
-        REPO  = 'git@github.com:AnshSaxena6504/eks-gitops-platform.git'
+        IMAGE        = 'gitops-demo'
+        REPO         = 'git@github.com:AnshSaxena6504/eks-gitops-platform.git'
+        AWS_REGION   = 'ap-southeast-2'
+        ECR_REGISTRY = '706696169933.dkr.ecr.ap-southeast-2.amazonaws.com'
     }
 
     stages {
@@ -51,6 +53,22 @@ pipeline {
                     env.TAG = env.GIT_COMMIT.take(7)
                 }
                 sh 'docker build -t ${IMAGE}:${TAG} app/'
+            }
+        }
+
+        stage('Push to ECR') {
+            when { expression { !skipCi } }
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'aws-ecr-push', usernameVariable: 'AWS_ACCESS_KEY_ID', passwordVariable: 'AWS_SECRET_ACCESS_KEY')]) {
+                    sh '''
+                        docker run --rm -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY amazon/aws-cli \
+                            ecr get-login-password --region "$AWS_REGION" \
+                          | docker login --username AWS --password-stdin "$ECR_REGISTRY"
+                        docker tag "$IMAGE:$TAG" "$ECR_REGISTRY/$IMAGE:$TAG"
+                        docker push "$ECR_REGISTRY/$IMAGE:$TAG"
+                        docker logout "$ECR_REGISTRY"
+                    '''
+                }
             }
         }
 
