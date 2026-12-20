@@ -1,8 +1,32 @@
+def skipCi = false
+
 pipeline {
     agent any
 
+    environment {
+        IMAGE = 'gitops-demo'
+        REPO  = 'git@github.com:AnshSaxena6504/eks-gitops-platform.git'
+    }
+
     stages {
+        stage('Check for [skip ci]') {
+            steps {
+                script {
+                    def msg = sh(script: 'git log -1 --pretty=%B', returnStdout: true).trim()
+                    if (msg.contains('[skip ci]')) {
+                        skipCi = true
+                        currentBuild.result = 'NOT_BUILT'
+                        echo 'Latest commit was made by this pipeline; skipping the build.'
+                    }
+                }
+            }
+        }
+
         stage('Test') {
+            when {
+                beforeAgent true
+                expression { !skipCi }
+            }
             agent {
                 docker {
                     image 'python:3.14-slim'
@@ -21,8 +45,42 @@ pipeline {
         }
 
         stage('Build image') {
+            when { expression { !skipCi } }
             steps {
-                sh "docker build -t gitops-demo:${env.GIT_COMMIT.take(7)} app/"
+                script {
+                    env.TAG = env.GIT_COMMIT.take(7)
+                }
+                sh 'docker build -t ${IMAGE}:${TAG} app/'
+            }
+        }
+
+        stage('Load image into kind') {
+            when { expression { !skipCi } }
+            steps {
+                sh 'docker save ${IMAGE}:${TAG} | docker exec -i gitops-control-plane ctr --namespace=k8s.io images import -'
+            }
+        }
+
+        stage('Update image tag in git') {
+            when { expression { !skipCi } }
+            steps {
+                withCredentials([sshUserPrivateKey(credentialsId: 'github-deploy-key', keyFileVariable: 'SSH_KEY')]) {
+                    sh '''
+                        export GIT_SSH_COMMAND="ssh -i $SSH_KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+                        git config user.name "Jenkins"
+                        git config user.email "jenkins@localhost"
+                        git fetch "$REPO" main
+                        git checkout -B main FETCH_HEAD
+                        sed -i "s/^  tag: .*/  tag: \\"${TAG}\\"/" charts/gitops-demo/values.yaml
+                        git add charts/gitops-demo/values.yaml
+                        if git diff --cached --quiet; then
+                            echo "Image tag is already ${TAG}; nothing to commit."
+                            exit 0
+                        fi
+                        git commit -m "Deploy gitops-demo:${TAG} [skip ci]"
+                        git push "$REPO" main
+                    '''
+                }
             }
         }
     }
