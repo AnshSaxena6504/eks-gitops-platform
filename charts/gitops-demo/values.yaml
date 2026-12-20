@@ -2,7 +2,7 @@ replicaCount: 3
 
 image:
   repository: gitops-demo
-  tag: "c643939"
+  tag: "77586f7"
   pullPolicy: IfNotPresent
 
 service:
