@@ -11,6 +11,10 @@ spec:
     path: charts/gitops-demo
     helm:
       releaseName: demo
+      # kind pulls from private ECR with a login secret that Jenkins refreshes
+      valuesObject:
+        imagePullSecrets:
+          - name: ecr-pull
   destination:
     server: https://kubernetes.default.svc
     namespace: gitops-demo

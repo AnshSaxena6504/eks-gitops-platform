@@ -72,10 +72,20 @@ pipeline {
             }
         }
 
-        stage('Load image into kind') {
+        stage('Refresh ECR pull secret in kind') {
             when { expression { !skipCi } }
             steps {
-                sh 'docker save ${IMAGE}:${TAG} | docker exec -i gitops-control-plane ctr --namespace=k8s.io images import -'
+                withCredentials([usernamePassword(credentialsId: 'aws-ecr-push', usernameVariable: 'AWS_ACCESS_KEY_ID', passwordVariable: 'AWS_SECRET_ACCESS_KEY')]) {
+                    sh '''
+                        # ECR tokens last 12h, so renew the cluster's login before deploying
+                        TOKEN=$(docker run --rm -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY amazon/aws-cli \
+                            ecr get-login-password --region "$AWS_REGION")
+                        AUTH=$(printf 'AWS:%s' "$TOKEN" | base64 -w0)
+                        CFG=$(printf '{"auths":{"%s":{"auth":"%s"}}}' "$ECR_REGISTRY" "$AUTH" | base64 -w0)
+                        printf 'apiVersion: v1\\nkind: Secret\\nmetadata:\\n  name: ecr-pull\\n  namespace: gitops-demo\\ntype: kubernetes.io/dockerconfigjson\\ndata:\\n  .dockerconfigjson: %s\\n' "$CFG" \
+                          | docker exec -i gitops-control-plane kubectl --kubeconfig=/etc/kubernetes/admin.conf apply -f -
+                    '''
+                }
             }
         }
 
