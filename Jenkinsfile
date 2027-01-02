@@ -6,8 +6,8 @@ pipeline {
     environment {
         IMAGE        = 'gitops-demo'
         REPO         = 'git@github.com:AnshSaxena6504/eks-gitops-platform.git'
-        AWS_REGION   = 'ap-southeast-2'
-        ECR_REGISTRY = '706696169933.dkr.ecr.ap-southeast-2.amazonaws.com'
+        AWS_REGION   = 'ap-south-1'
+        ECR_REGISTRY = '913500088085.dkr.ecr.ap-south-1.amazonaws.com'
     }
 
     stages {

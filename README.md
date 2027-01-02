@@ -75,10 +75,10 @@ helm install argocd argo/argo-cd -n argocd --create-namespace \
 kubectl apply -f argocd/apps/gitops-demo.yaml
 
 # Let kind pull from private ECR (the token lasts 12h; Jenkins renews it on every build)
-REG=<account-id>.dkr.ecr.ap-southeast-2.amazonaws.com
+REG=<account-id>.dkr.ecr.ap-south-1.amazonaws.com
 kubectl -n gitops-demo create secret docker-registry ecr-pull \
   --docker-server="$REG" --docker-username=AWS \
-  --docker-password="$(aws ecr get-login-password --region ap-southeast-2)"
+  --docker-password="$(aws ecr get-login-password --region ap-south-1)"
 
 # Open the Argo CD UI on http://localhost:8082 (user: admin)
 kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d
@@ -104,14 +104,14 @@ Create a Pipeline job from this repo (`Jenkinsfile`, branch `*/main`, Poll SCM `
 
 **Status:** the state bucket, ECR repository and Jenkins IAM user are live, and every build pushes to ECR. The VPC and EKS stack is written and planned (56 resources), and is applied only for demo sessions, then destroyed.
 
-Region `ap-southeast-2` (Sydney). Apply in this order, because the state bucket must exist first:
+Region `ap-south-1` (Mumbai). Apply in this order, because the state bucket must exist first:
 
 ```bash
 cd terraform/bootstrap && terraform init && terraform apply   # S3 state bucket
 cd ../ecr             && terraform init && terraform apply   # ECR repository
 cd ../infra           && terraform init && terraform apply   # VPC + EKS (about 15 minutes)
 
-aws eks update-kubeconfig --region ap-southeast-2 --name eks-gitops
+aws eks update-kubeconfig --region ap-south-1 --name eks-gitops
 ```
 
 **Cost:** EKS control plane, two spot t3.medium nodes and one NAT gateway come to about **$0.21/hour**. `infra/` is destroyed after each session (`terraform destroy`), while the state bucket and ECR cost cents per month and stay.

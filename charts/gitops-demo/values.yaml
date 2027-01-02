@@ -1,7 +1,7 @@
 replicaCount: 3
 
 image:
-  repository: 706696169933.dkr.ecr.ap-southeast-2.amazonaws.com/gitops-demo
+  repository: 913500088085.dkr.ecr.ap-south-1.amazonaws.com/gitops-demo
   tag: "f1a6b42"
   pullPolicy: IfNotPresent
 
