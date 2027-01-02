@@ -2,7 +2,7 @@ replicaCount: 3
 
 image:
   repository: 706696169933.dkr.ecr.ap-southeast-2.amazonaws.com/gitops-demo
-  tag: "6e2ca74"
+  tag: "f1a6b42"
   pullPolicy: IfNotPresent
 
 # Registry login secrets; empty by default (EKS nodes pull with their IAM role)
