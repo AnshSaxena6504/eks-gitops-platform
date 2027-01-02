@@ -53,3 +53,13 @@ resource "aws_s3_bucket_public_access_block" "tfstate" {
 output "state_bucket" {
   value = aws_s3_bucket.tfstate.bucket
 }
+
+# Day-to-day admin identity, so the root user is never used for work
+resource "aws_iam_user" "admin" {
+  name = "ansh-admin"
+}
+
+resource "aws_iam_user_policy_attachment" "admin" {
+  user       = aws_iam_user.admin.name
+  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
+}
